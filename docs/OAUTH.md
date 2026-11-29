@@ -48,7 +48,14 @@ Disable access logging of OAuth query strings in both the app server and reverse
 - [Gmail filter actions](https://developers.google.com/workspace/gmail/api/guides/filter_settings)
 - [Microsoft Graph sendMail MIME contract](https://learn.microsoft.com/en-us/graph/api/user-sendmail?view=graph-rest-1.0)
 
-The protocol paths are implemented and mock-tested, not yet verified by signing into real accounts. This does not connect the server to the installed ChatGPT plugin; hosting and authenticated MCP integration remain separate work.
+The protocol paths are implemented and mock-tested. One personal Gmail sign-in
+reached the verified-identity/token-save callback in a user-provided observation;
+the evidence was recorded/reviewed on 2026-11-29, and its observation date was not
+supplied. Microsoft sign-in, live mail operations, token refresh and reconnection
+remain unverified. See the [evidence ledger](VERIFICATION.md#e-gmail-oauth-001)
+and [master roadmap](ROADMAP.md). Provider consent does not connect the server to
+the installed ChatGPT plugin; authenticated local/server MCP integration remains
+separate work.
 
 ## Guided setup in backend 0.5.0
 

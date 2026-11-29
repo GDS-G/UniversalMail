@@ -4,6 +4,21 @@
 
 Self-hosted FastAPI gateway with Gmail/Microsoft Graph adapters and a custom IMAP/SMTP path. No Replit dependency. The installed ChatGPT skill/plugin remains separate and has not been connected to this server.
 
+## Project status and completion tracking
+
+The [master roadmap](docs/ROADMAP.md) is the canonical register of the original
+requirements, development status, remaining work and completion criteria. The
+[verification ledger](docs/VERIFICATION.md) records actual evidence by version,
+provider and environment; [acceptance checks](docs/TESTING.md) define how results
+must be verified. Update affected feature IDs in the same change as the feature.
+
+Status reviewed **2026-11-29** against backend 0.5.0: local Windows startup and
+administration unlock are user-observed successes, and one personal Gmail OAuth
+callback reported verified identity and saved tokens. The observation dates were
+not supplied. These results do not establish live mailbox operations, other
+providers, calendars, or a working ChatGPT connection. The full requested plugin
+is **not complete**. A documentation commit does not update the installed backend.
+
 ## Start here — local computer or your server
 
 For Windows, install/start Docker Desktop in Linux-container mode, extract this
@@ -34,7 +49,7 @@ SSH provisioning and automatic local-to-server data migration are not implemente
 - Native mailbox pagination and Outlook child-folder browsing; Gmail Junk/Trash enumeration enabled.
 - HTML/multipart MIME, attachments and Bcc handling for native APIs; SMTP keeps Bcc only in its separate envelope. Receiving clients still control rendering.
 - IMAP moves no longer use mailbox-wide EXPUNGE. They require MOVE or UIDPLUS and report partial failures. SMTP responses distinguish accepted and refused recipients.
-- 103 automated tests after the setup milestone, using mocked provider responses. CI adds Windows PowerShell checks and a real Linux Docker startup test. Live mailbox operations and real OAuth consent have not been tested.
+- The historical test report records 103 passing tests using simulated providers/local fixtures. The reviewed CI run passed Python 3.12/3.13 tests, mocked Windows PowerShell preflight and an actual Linux Docker startup check. No suite was rerun for this documentation update. One Gmail sign-in is user-observed; live mailbox operations remain unverified. See the [evidence ledger](docs/VERIFICATION.md) for exact scope and provenance.
 
 ## Local setup
 
@@ -70,7 +85,10 @@ A sender filter does not change existing messages and does not mean a provider b
 
 ## What remains
 
-Calendar CRUD/free-busy/RSVP, Outlook Safe Senders, actual spam/phishing reporting, cross-account MIME import/verified migration, an authenticated remote MCP integration, and autonomous processing are **not implemented**. Do not substitute folder moves for sender allowlisting or reporting.
+The [master roadmap](docs/ROADMAP.md#feature-register) owns the complete checklist;
+this section is a summary, not a separate completion tracker.
+
+Calendar CRUD/free-busy/RSVP, Outlook Safe Senders, actual spam/phishing reporting, cross-account MIME import/verified migration, an authenticated local/server MCP connection, and autonomous processing are **not implemented**. Do not substitute folder moves for sender allowlisting or reporting.
 
 Custom-mail work still includes explicit IMAP security selection on arbitrary ports, separate SMTP credentials, OAuth-enabled IMAP, POP3, Unicode folder handling, UIDVALIDITY tracking, complete pagination, and Sent-folder copy policy. Large native-provider attachment upload sessions, inline-image composition, and provider-specific reply/thread behavior also need completion.
 
@@ -82,4 +100,7 @@ Production work still includes request-size/rate limits, audit records, a deploy
 python -m pytest -q
 ```
 
-See [test scope](docs/TESTING.md) and the [roadmap](docs/ROADMAP.md). No test sends mail, modifies a real inbox, or connects an actual provider account.
+See [test scope](docs/TESTING.md), the [evidence ledger](docs/VERIFICATION.md), and
+the [roadmap](docs/ROADMAP.md). The automated suite does not send mail, modify a
+real inbox, or connect an actual provider account. Planned live acceptance checks
+are listed separately and are not passing results until evidence is recorded.

@@ -8,8 +8,9 @@ deployment modes.
 
 Last reviewed: **2026-11-30**. Audited source baseline: **v0.5.0**, commit
 [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a).
-This update records scoped live read-only Gmail checks; it adds no provider
-feature and does not rerun the automated suite. The observed local application
+This ledger records scoped live read-only Gmail checks and a Microsoft app-setup
+prerequisite block. The latest documentation update adds no provider feature and
+does not rerun the automated suite. The observed local application
 reported v0.5.0; its exact deployed commit was not independently read.
 
 ## Evidence levels
@@ -38,6 +39,7 @@ establish persistent sender trust.
 | [E-GMAIL-OAUTH-001](#e-gmail-oauth-001) | USER-OBSERVED success; recorded/reviewed 2026-11-29 | One Gmail identity verified and token-save success reported by the local callback; observation date not supplied. |
 | [E-CI-050](#e-ci-050) | CI-VERIFIED success; run 2026-11-13, reviewed 2026-11-29 | All four jobs passed at the source baseline; mocked mail/OAuth checks and scoped launcher/container checks. No rerun today. |
 | [E-GMAIL-READ-001](#e-gmail-read-001) | LIVE-TESTED scoped PASS, 2026-11-30 | Authenticated account listing, Gmail label inventory, one Inbox listing item and its matching message API payload. Full T-INVENTORY acceptance remains open. |
+| [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001) | LIVE-TESTED prerequisite check: BLOCKED, 2026-11-30 | Microsoft app remains unconfigured; the observed personal-account session could not access a manageable directory for app registration. No mailbox consent or Outlook API test occurred. |
 
 ### E-CODE-050
 
@@ -195,6 +197,43 @@ establish persistent sender trust.
   pagination and controlled-message checks; authorize any send or state-change
   checks separately. Microsoft configuration and sign-in remain outstanding.
 
+### E-MICROSOFT-SETUP-001
+
+- **Result / observation date:** LIVE-TESTED **BLOCKED**, 2026-11-30, limited to
+  the Microsoft app-registration prerequisite. DEP-05, AUTH-04, AUTH-05,
+  COMP-01, G1 and T-OAUTH remain open; no Outlook connection is established.
+- **Observer / environment:** Assistant-operated connected browser during
+  authorized Microsoft setup. The local UniversalMail instance reported
+  Microsoft app configuration absent. Its UI reported backend 0.5.0; the exact
+  deployed commit was not independently read.
+- **Expected result:** Reach an authorized, manageable Microsoft Entra directory
+  in which the owner can register and configure the UniversalMail application.
+- **Observed:** An existing personal Microsoft account session was selected. Entra then
+  displayed `AADSTS16000`, indicating the account was not present in the
+  selected directory. In that personal-account session, **Manage tenants**
+  showed zero results / **No tenants found**, with **Create** disabled.
+- **Block scope:** A suitable app-registration directory was not accessible in
+  the observed session. This does not establish whether the owner can access
+  another authorized directory or complete a separate tenant-onboarding path.
+  The portal sign-in is separate from UniversalMail mailbox authorization.
+- **Actions / limits:** No directory configuration was changed; no application,
+  client secret or Graph permission configuration was created. No UniversalMail
+  Microsoft mailbox consent flow or Outlook live API request was performed.
+  Microsoft remains disconnected, and both personal and organizational mailbox
+  support remain unverified. This is not a controlled test of the backend's
+  OAuth failure handling.
+- **Evidence handling:** Direct private browser observations, summarized without
+  mailbox addresses, organization names, tenant/account/app identifiers,
+  trace/correlation identifiers, credentials or raw screenshots.
+- **Next action / owner:** The owner must identify an existing authorized,
+  manageable Entra directory or complete suitable Microsoft/Azure account
+  onboarding that provides one. Once access and app-registration permission are
+  established, resume app registration, local configuration, mailbox consent and
+  read-only Outlook checks.
+- **Prerequisite reference:** [Microsoft Entra tenant setup](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-create-new-tenant),
+  reviewed on 2026-11-30, confirms that app registration requires an accessible
+  tenant, including for personal Microsoft accounts.
+
 ## Provider verification matrix
 
 These rows are compatibility targets, not a claim that every named provider is
@@ -205,8 +244,8 @@ Each passing test must identify the provider and account type it covered.
 | Provider / account type | Current route or candidate | Connection evidence | Real mail operations | Calendar / sender-trust boundary |
 | --- | --- | --- | --- | --- |
 | Gmail, personal | Native Gmail API | USER-OBSERVED OAuth success: E-GMAIL-OAUTH-001 | Scoped LIVE-TESTED read-only PASS: [E-GMAIL-READ-001](#e-gmail-read-001). Label inventory, one Inbox item and matching message API payload only; full acceptance and writes unverified. | Calendar absent. Persistent never-spam filter implemented; live behavior unverified. |
-| Outlook.com, personal | Native Microsoft Graph | UNVERIFIED | UNVERIFIED | Calendar and persistent Safe Senders absent. |
-| Microsoft 365, organizational | Native Microsoft Graph | UNVERIFIED; record tenant/admin consent conditions when tested | UNVERIFIED | Calendar and persistent Safe Senders absent; no equivalence to personal Outlook assumed. |
+| Outlook.com, personal | Native Microsoft Graph | App-registration prerequisite BLOCKED: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); mailbox consent unverified | UNVERIFIED | Calendar and persistent Safe Senders absent. |
+| Microsoft 365, organizational | Native Microsoft Graph | Shared app configuration remains blocked: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); organizational consent not attempted | UNVERIFIED | Calendar and persistent Safe Senders absent; no equivalence to personal Outlook assumed. |
 | Yahoo Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
 | iCloud Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
 | AOL Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
@@ -225,8 +264,9 @@ negative paths. Neither the absence of a failure nor a successful sign-in change
 an unverified cell to passed.
 
 The Microsoft app was not configured on the local instance observed in
-E-GMAIL-READ-001. Both Microsoft account types above remain unverified; a Gmail
-read result does not establish Outlook access.
+E-GMAIL-READ-001 and remains unconfigured after E-MICROSOFT-SETUP-001. Both
+Microsoft account types remain disconnected and unverified; the next prerequisite
+is authorized directory access for app registration.
 
 ## Adding acceptance evidence
 

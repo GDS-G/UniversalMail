@@ -12,12 +12,16 @@ requirements, development status, remaining work and completion criteria. The
 provider and environment; [acceptance checks](docs/TESTING.md) define how results
 must be verified. Update affected feature IDs in the same change as the feature.
 
-Status reviewed **2026-11-29** against backend 0.5.0: local Windows startup and
-administration unlock are user-observed successes, and one personal Gmail OAuth
-callback reported verified identity and saved tokens. The observation dates were
-not supplied. These results do not establish live mailbox operations, other
-providers, calendars, or a working ChatGPT connection. The full requested plugin
-is **not complete**. A documentation commit does not update the installed backend.
+Status reviewed **2026-11-30**: local Windows setup and one personal Gmail OAuth
+callback have recorded user-observed evidence. Direct checks through the local
+backend now also succeeded for authenticated account access, Gmail label listing,
+a one-message Inbox listing and the matching message's API payload. See
+[E-GMAIL-READ-001](docs/VERIFICATION.md#e-gmail-read-001) for scope and limits.
+The running UI reports 0.5.0; its exact deployed commit was not independently read.
+Microsoft remains unconfigured on the observed instance. Sending, attachment
+handling, full provider coverage, calendars and a working ChatGPT tool connection
+remain unverified or unfinished. The full requested plugin is **not complete**.
+A documentation commit does not update the installed backend.
 
 ## Start here — local computer or your server
 
@@ -49,7 +53,7 @@ SSH provisioning and automatic local-to-server data migration are not implemente
 - Native mailbox pagination and Outlook child-folder browsing; Gmail Junk/Trash enumeration enabled.
 - HTML/multipart MIME, attachments and Bcc handling for native APIs; SMTP keeps Bcc only in its separate envelope. Receiving clients still control rendering.
 - IMAP moves no longer use mailbox-wide EXPUNGE. They require MOVE or UIDPLUS and report partial failures. SMTP responses distinguish accepted and refused recipients.
-- The historical test report records 103 passing tests using simulated providers/local fixtures. The reviewed CI run passed Python 3.12/3.13 tests, mocked Windows PowerShell preflight and an actual Linux Docker startup check. No suite was rerun for this documentation update. One Gmail sign-in is user-observed; live mailbox operations remain unverified. See the [evidence ledger](docs/VERIFICATION.md) for exact scope and provenance.
+- The historical test report records 103 passing tests using simulated providers/local fixtures. The reviewed CI run passed Python 3.12/3.13 tests, mocked Windows PowerShell preflight and an actual Linux Docker startup check. No automated suite was rerun for this documentation update. One Gmail sign-in is user-observed, and separate scoped live Gmail reads succeeded on 2026-11-30; all other mail-operation claims still require their own evidence. See the [evidence ledger](docs/VERIFICATION.md) for exact scope and provenance.
 
 ## Local setup
 

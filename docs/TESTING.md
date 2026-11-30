@@ -8,8 +8,10 @@ account type.
 
 ## Current evidence
 
-Reviewed on **2026-11-29** against v0.5.0. No new test suite was run as part of this
-documentation update.
+Reviewed on **2026-11-30**. The audited source baseline is v0.5.0; the live local
+UI also reported v0.5.0, but its exact deployed commit was not independently read.
+This update records scoped live read-only checks without rerunning the automated
+suite.
 
 - **Historical mock-suite report:** `python -m pytest -q` recorded **103 passed**
   (68 earlier mail/OAuth regression tests and 35 setup/deployment tests). The
@@ -32,11 +34,22 @@ documentation update.
   reviewed on 2026-11-29; it was not rerun that day. See
   [E-CI-050](VERIFICATION.md#e-ci-050) for exact commit, job IDs and limits. The
   job summaries do not independently establish the historical test-case count.
+- **Scoped live Gmail reads:** On 2026-11-30, authenticated local Swagger checks
+  returned HTTP 200 for account metadata, 28 Gmail labels (15 system labels), a
+  one-item Inbox listing and its matching message payload. The label cursor was
+  null; the Inbox result had another page available, which was not requested.
+  The existing-message payload had 26 headers and plain-text/HTML MIME parts
+  with body data; full body content was not manually decoded or rendered. This
+  was not a seeded test fixture or complete inventory acceptance. See
+  [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001), including the resolved
+  credential-entry 401 and exact remaining boundaries.
 
-Live mail operations, rendering, delivery, attachments, sender trust, reporting,
+Beyond that scoped read-only sample, complete mailbox inventories/pagination,
+body rendering, delivery, attachments, mailbox writes, sender trust, reporting,
 refresh/reconnection, revoked consent, Microsoft sign-in, calendars, migration,
-remote deployment and ChatGPT MCP access remain unverified. Some of these
-capabilities are not implemented; consult the roadmap before trying them.
+remote deployment and ChatGPT MCP access remain unverified. The Microsoft app
+was not configured on the inspected local instance. Some of these capabilities
+are not implemented; consult the roadmap before trying them.
 
 ## Automated suite scope
 
@@ -83,7 +96,7 @@ Do not infer delivery from provider submission acceptance.
 | --- | --- | --- |
 | T-LOCAL | Launch on the user's Windows computer; unlock setup; restart with the same persisted account/configuration; confirm local access and authentication. | Reachability/unlock user-observed. Clean installation, reboot/restart and persistence not verified. |
 | T-OAUTH | Connect each supported native account type; verify expected identity; demonstrate refresh, restart persistence, revoked/expired consent handling and successful reconnection without retaining invalid credentials. | One Gmail sign-in user-observed. Microsoft, refresh, expiry, revocation and reconnection unverified. |
-| T-INVENTORY | Enumerate inbox, sent, junk/spam, trash, archives, custom/nested/hidden folders and all pages that the provider exposes; compare counts and contents to its normal client. Read controlled plain-text, HTML and internationalized messages. | Native listing/read code exists. Custom pagination, UIDVALIDITY and localized-folder handling incomplete. |
+| T-INVENTORY | Enumerate inbox, sent, junk/spam, trash, archives, custom/nested/hidden folders and all pages that the provider exposes; compare counts and contents to its normal client. Read controlled plain-text, HTML and internationalized messages. | **Open.** [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001) verifies Gmail label retrieval, one Inbox listing item and its matching API payload only. No full pagination, normal-client comparison or controlled-message corpus. Outlook unverified; custom pagination, UIDVALIDITY and localized-folder handling incomplete. |
 | T-SEND | Send a controlled message; confirm actual recipient receipt, correct From/To/Cc, Bcc privacy at every recipient, and expected Sent-folder visibility. Record partial recipient acceptance accurately without blind retries. | MIME/SMTP/native submission exists. Real delivery/Bcc unverified; custom SMTP does not create an IMAP sent copy. |
 | T-FORMAT | Send and reply with tables, bold, italic, underline, links, numbered lists, bullets and nested lists/numbering. Inspect rendering in Gmail and Outlook, including quoted original context and supported formatting. Record client versions and differences. | HTML payload support exists. No rich-text composer; native reply/thread behavior incomplete; real rendering unverified. |
 | T-ATTACH | Send several controlled files and download each at the destination; compare filename, MIME type, byte count and hash. Verify inline images, Unicode filenames, and clear handling of size limits. | Sending exists, limited to 25 files / 20 MiB decoded total in this version. Individual download exists for custom IMAP only; native download/inline-image support incomplete. |

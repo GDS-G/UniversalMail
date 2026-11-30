@@ -6,9 +6,11 @@ This ledger records what has actually been observed and the limits of each resul
 only when evidence covers its acceptance criteria for the claimed providers and
 deployment modes.
 
-Last reviewed: **2026-11-29**. Source baseline: **v0.5.0**, commit
+Last reviewed: **2026-11-30**. Audited source baseline: **v0.5.0**, commit
 [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a).
-This documentation update does not add a provider feature or run a new test suite.
+This update records scoped live read-only Gmail checks; it adds no provider
+feature and does not rerun the automated suite. The observed local application
+reported v0.5.0; its exact deployed commit was not independently read.
 
 ## Evidence levels
 
@@ -35,6 +37,7 @@ establish persistent sender trust.
 | [E-WIN-LOCAL-001](#e-win-local-001) | USER-OBSERVED success; recorded/reviewed 2026-11-29 | Windows local setup reachable and administration unlock successful; observation date not supplied. |
 | [E-GMAIL-OAUTH-001](#e-gmail-oauth-001) | USER-OBSERVED success; recorded/reviewed 2026-11-29 | One Gmail identity verified and token-save success reported by the local callback; observation date not supplied. |
 | [E-CI-050](#e-ci-050) | CI-VERIFIED success; run 2026-11-13, reviewed 2026-11-29 | All four jobs passed at the source baseline; mocked mail/OAuth checks and scoped launcher/container checks. No rerun today. |
+| [E-GMAIL-READ-001](#e-gmail-read-001) | LIVE-TESTED scoped PASS, 2026-11-30 | Authenticated account listing, Gmail label inventory, one Inbox listing item and its matching message API payload. Full T-INVENTORY acceptance remains open. |
 
 ### E-CODE-050
 
@@ -136,6 +139,62 @@ establish persistent sender trust.
   exercise a live mailbox or verify ChatGPT connectivity. Their success applies
   to the cited revision, not automatically to future revisions.
 
+### E-GMAIL-READ-001
+
+- **Result / recorded date:** LIVE-TESTED **PASS, scoped**, 2026-11-30. This is
+  progress on MAIL-01, MAIL-03, MAIL-05, COMP-01 and G1; none of their full
+  provider-wide acceptance criteria or the complete T-INVENTORY check is closed.
+- **Test window:** 2026-11-30, approximately 16:27–16:31 UTC
+  (10:27–10:31 America/Chicago). The first successful account response carried
+  HTTP date `2026-11-30T16:27:23Z`; browser checks were complete by 16:31 UTC.
+- **Environment / version:** User's local Windows Docker instance, accessed
+  through its Swagger API documentation in the connected browser. The UI
+  reported backend **0.5.0**. The exact deployed commit was not independently
+  read; the source baseline above is not an attestation of the running image.
+- **Observer / authorization:** Assistant-operated browser checks under the
+  user's authorization for read-only verification, after the user supplied the
+  real administration key directly in the local request-header field. The
+  sample was an existing Inbox message, not a seeded or controlled test fixture.
+- **Preconditions observed:** Setup was unlocked; Google app configuration was
+  present; Microsoft app configuration was absent; one personal Gmail account
+  was stored. No Microsoft sign-in was attempted.
+- **Expected result:** Authenticated account metadata and Gmail labels would
+  load, a bounded Inbox listing would return one available message, and its
+  detail request would return the same message's API payload.
+
+| Read-only check | Observed result |
+| --- | --- |
+| `GET /accounts` | HTTP 200; one stored personal Gmail account. |
+| Native Gmail folders/labels | HTTP 200; 28 labels, including 15 system labels. System names included `INBOX`, `SENT`, `SPAM`, `TRASH` and `DRAFT`; `next_page_token` was null. |
+| Native Gmail messages, folder `INBOX`, limit 1 | HTTP 200; one item and a next-page token. Further pages were not requested. |
+| Detail request for the listed message | HTTP 200; returned ID matched the listed item. Payload was `multipart/alternative`, with 26 headers and `text/plain` and `text/html` parts containing body data. |
+
+- **Pass scope:** Live authenticated access through this local backend to this
+  account's label inventory, a single Inbox listing result and its matching
+  structured message response. Full body content was not manually decoded or
+  rendered; presence of MIME body data does not verify rendering or fidelity.
+- **Troubleshooting retained:** An earlier request returned HTTP 401 after a
+  masked setup-field value was copied as the request key. The user entered the
+  real key locally, and the subsequent checks above returned HTTP 200. This was
+  resolved credential-entry troubleshooting, not a controlled negative-auth
+  test, a provider failure or evidence of token refresh.
+- **Not established:** Complete inventory comparison with the normal Gmail
+  client, message access in all special/custom labels, exhaustive pagination,
+  a controlled message corpus, unread-state preservation, original-message
+  export, attachment download/integrity, formatting, delivery, any mailbox write,
+  sender trust/reporting, background receiving, refresh/revocation/reconnection,
+  Outlook or custom providers, calendars, migration, MCP or autonomous replies.
+  Browser operation of Swagger does not implement a UniversalMail MCP bridge.
+- **Cleanup / evidence handling:** No mailbox writes or sends were performed.
+  The API test tab was closed and the temporary copied-key variable cleared;
+  the setup page was left for review. Evidence is the assistant's direct private
+  browser observation, summarized here without credentials, mailbox addresses,
+  IDs, cursor values, custom-label names, message content or raw screenshots.
+- **Related / next work:** Supplements E-GMAIL-OAUTH-001 without changing that
+  earlier observation's scope. Continue the remaining T-INVENTORY comparisons,
+  pagination and controlled-message checks; authorize any send or state-change
+  checks separately. Microsoft configuration and sign-in remain outstanding.
+
 ## Provider verification matrix
 
 These rows are compatibility targets, not a claim that every named provider is
@@ -145,7 +204,7 @@ Each passing test must identify the provider and account type it covered.
 
 | Provider / account type | Current route or candidate | Connection evidence | Real mail operations | Calendar / sender-trust boundary |
 | --- | --- | --- | --- | --- |
-| Gmail, personal | Native Gmail API | USER-OBSERVED OAuth success: E-GMAIL-OAUTH-001 | UNVERIFIED | Calendar absent. Persistent never-spam filter implemented; live behavior unverified. |
+| Gmail, personal | Native Gmail API | USER-OBSERVED OAuth success: E-GMAIL-OAUTH-001 | Scoped LIVE-TESTED read-only PASS: [E-GMAIL-READ-001](#e-gmail-read-001). Label inventory, one Inbox item and matching message API payload only; full acceptance and writes unverified. | Calendar absent. Persistent never-spam filter implemented; live behavior unverified. |
 | Outlook.com, personal | Native Microsoft Graph | UNVERIFIED | UNVERIFIED | Calendar and persistent Safe Senders absent. |
 | Microsoft 365, organizational | Native Microsoft Graph | UNVERIFIED; record tenant/admin consent conditions when tested | UNVERIFIED | Calendar and persistent Safe Senders absent; no equivalence to personal Outlook assumed. |
 | Yahoo Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
@@ -164,6 +223,10 @@ No controlled live tests of failure handling, refresh, revocation or reconnectio
 are recorded yet. Manual troubleshooting during setup does not verify those
 negative paths. Neither the absence of a failure nor a successful sign-in changes
 an unverified cell to passed.
+
+The Microsoft app was not configured on the local instance observed in
+E-GMAIL-READ-001. Both Microsoft account types above remain unverified; a Gmail
+read result does not establish Outlook access.
 
 ## Adding acceptance evidence
 

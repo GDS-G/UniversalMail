@@ -2,9 +2,9 @@
 
 This is the canonical requirements and completion register for the UniversalMail project. It covers the original email/calendar/plugin request and the later local-computer/server requirement. Keep this file current with implementation changes; record actual test results in [VERIFICATION.md](VERIFICATION.md) and procedures in [TESTING.md](TESTING.md).
 
-**Reviewed:** 2026-11-29 (America/Chicago). **Audited backend:** 0.5.0 at [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a). All 40 files in the inspected v0.5.0 archive matched that source tree. **Installed orchestration package:** 0.1.4, tracked separately; it is not a connected live mail service.
+**Reviewed:** 2026-11-30 (America/Chicago). **Audited backend:** 0.5.0 at [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a). All 40 files in the inspected v0.5.0 archive matched that source tree. **Installed orchestration package:** 0.1.4, tracked separately; it is not a connected live mail service.
 
-**Current result:** local Windows setup and administration unlock are user-observed successes. One personal Gmail OAuth flow reached verified identity/token-save success. Actual mailbox operations through this backend, the ChatGPT connection, other providers and the complete plugin remain unverified or unfinished. This documentation update does not change the installed application.
+**Current result:** local Windows setup and one personal Gmail sign-in have recorded user-observed evidence. On 2026-11-30, authenticated account access, Gmail label listing, a one-message Inbox listing and retrieval of that message's API payload succeeded through the local backend: [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001). The UI reports backend 0.5.0; the exact deployed commit was not independently read. Microsoft is not configured on the observed instance. Complete provider coverage, mailbox writes, the ChatGPT tool connection and the full plugin remain unfinished. This documentation update does not change the installed application.
 
 The initial implementation at `65d3551` is historical. Native Gmail/Graph mail and OAuth code was added afterward; the initial statement that those adapters are absent is no longer the current development status.
 
@@ -19,12 +19,12 @@ The initial implementation at `65d3551` is historical. Native Gmail/Graph mail a
 | **Mock/CI** | Relevant simulated regressions are represented in the reviewed historical CI run; no live provider result is implied. |
 | **Linux Docker CI / CI configuration** | The recorded job exercised an actual local container or configuration syntax, only as stated in the evidence ledger. |
 | **User pass** | A supplied observation establishes the explicitly scoped result; it is not an independently reproduced full test. |
-| **Live pass** | A controlled real-provider/deployment test has dated evidence for the complete stated acceptance scope. No live mailbox-operation pass is recorded yet. |
+| **Live pass** | A real-provider/deployment check has dated evidence for its explicitly stated scope. E-GMAIL-READ-001 records limited personal-Gmail reads; full feature-row acceptance remains open. |
 | **Acceptance** | A row remains **Open** unless it explicitly says **PASS** and links supporting evidence. An observed failure or block is recorded with its cause and retest path. |
 
 Build status, test status and acceptance are separate. No percentage is assigned to unequal requirements. A provider limitation remains an open requirement until the owner explicitly accepts a documented alternative or narrower scope. **No scope exclusions have been approved in this register.**
 
-Evidence: [source audit](VERIFICATION.md#e-code-050), [historical 103-test report](VERIFICATION.md#e-mock-050-hist), [reviewed CI run](VERIFICATION.md#e-ci-050), [Windows observation](VERIFICATION.md#e-win-local-001), [Gmail sign-in observation](VERIFICATION.md#e-gmail-oauth-001). The screenshots' capture/observation dates were not supplied; 2026-11-29 is the date these observations were recorded/reviewed here. No runtime tests were rerun for this documentation update.
+Evidence: [source audit](VERIFICATION.md#e-code-050), [historical 103-test report](VERIFICATION.md#e-mock-050-hist), [reviewed CI run](VERIFICATION.md#e-ci-050), [Windows observation](VERIFICATION.md#e-win-local-001), [Gmail sign-in observation](VERIFICATION.md#e-gmail-oauth-001), [scoped Gmail live reads](VERIFICATION.md#e-gmail-read-001). The earlier screenshots' capture/observation dates were not supplied; they were recorded/reviewed here on 2026-11-29. The new read checks were directly performed on 2026-11-30. No automated test suite was rerun for this documentation update.
 
 ## Original request coverage
 
@@ -100,11 +100,11 @@ Stable IDs are retained when work is split, completed or reopened. Group-level s
 
 | ID | Function / scope | Development | Verification | Acceptance / remaining work |
 | --- | --- | --- | --- | --- |
-| MAIL-01 | List all native labels/folders, including standard, custom and nested folders | Implemented | Mock/CI | Open: compare complete Gmail and Graph inventories to normal clients, including Spam/Junk, Trash, Sent, archive equivalents and provider-exposed hidden/child folders. |
+| MAIL-01 | List all native labels/folders, including standard, custom and nested folders | Implemented | Scoped Gmail label read: [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001); Graph mock/CI only | Open: compare complete Gmail and Graph inventories to normal clients, including Spam/Junk, Trash, Sent, archive equivalents and provider-exposed hidden/child folders. |
 | MAIL-02 | List complete custom IMAP hierarchy and localized/Unicode folders | Partial | Code reviewed | Open: parse LIST hierarchy/delimiters and special folders reliably. Raw IMAP LIST strings are not a complete user-facing folder inventory. |
-| MAIL-03 | Page through every native folder's messages | Implemented | Mock/CI | Open: exhaust real provider pages without gaps/duplicates and preserve the selected account/folder. Test large folders and changing contents. |
+| MAIL-03 | Page through every native folder's messages | Implemented | First bounded Gmail Inbox page read: [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001); pagination not exhausted | Open: exhaust real provider pages without gaps/duplicates and preserve the selected account/folder. Test large folders and changing contents. |
 | MAIL-04 | Page through custom mailboxes with stable identifiers | Partial | Code reviewed | Open: replace the recent bounded listing with full pagination and UIDVALIDITY handling so stale identifiers cannot affect another message. |
-| MAIL-05 | Read native messages, bodies, headers and recipients | Implemented | Code reviewed; no direct read acceptance | Open: read controlled plain/HTML/internationalized messages and nested MIME cases without unintended state changes; verify against each normal provider client. |
+| MAIL-05 | Read native messages, bodies, headers and recipients | Implemented | One matching Gmail message API payload read: [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001); Graph not live-tested | Open: read controlled plain/HTML/internationalized messages and nested MIME cases without unintended state changes; verify against each normal provider client. |
 | MAIL-06 | Read custom-server messages and MIME content | Implemented | Code reviewed; no direct read acceptance | Open: verify actual IMAP retrieval, multipart bodies, Unicode and unread-state behavior; handle malformed/large messages clearly. |
 | MAIL-07 | Download/export original RFC 822 messages | Implemented | Code reviewed; no export acceptance | Open: compare real source exports, headers, bodies and attachments. Raw export is only one dependency of cross-account migration. |
 | MAIL-08 | Search selected folders and accounts | Not started | Not run | Open: expose useful sender/recipient/subject/body/date/attachment queries, pagination and account selection. Internal IMAP SEARCH ALL is not a search feature. |
@@ -234,7 +234,7 @@ The detailed [provider verification matrix](VERIFICATION.md#provider-verificatio
 
 | ID | Function / scope | Development | Verification | Acceptance / remaining work |
 | --- | --- | --- | --- | --- |
-| COMP-01 | Gmail, Outlook.com and Microsoft 365 | Partial | One Gmail OAuth user pass only | Open: real mail and applicable calendar/trust/reporting checks for each account class, with limits documented separately. |
+| COMP-01 | Gmail, Outlook.com and Microsoft 365 | Partial | Gmail OAuth user pass and scoped live reads: [E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001); Microsoft unconfigured/unverified | Open: real mail and applicable calendar/trust/reporting checks for each account class, with limits documented separately. |
 | COMP-02 | Yahoo, AOL, iCloud, Fastmail, Zoho, GMX, mail.com and other mainstream services | Partial | Generic IMAP/SMTP candidates only | Open: verify each named provider and expand the roster for other intended mainstream providers rather than assuming compatibility. Authentication and applicable calendar/trust limits need evidence. |
 | COMP-03 | Proton Mail through an eligible supported Bridge path | Not started | Not run | Open: verify Bridge prerequisites, local networking/TLS and actual behavior; do not claim a direct Proton adapter or assume generic IMAP makes it work. |
 | COMP-04 | Custom domains and nonstandard servers | Partial | Protocol foundation only | Open: verify representative configured IMAP/SMTP and POP3 servers, applicable custom calendars and explicit supported authentication/security modes. |
@@ -259,7 +259,7 @@ These gates give the work an order; they are not promised dates or automatic com
 | Gate | Outcome and dependencies | Current status / next evidence |
 | --- | --- | --- |
 | G0 — Local access and first identity | DEP-01, AUTH-01, AUTH-03 | **Scoped user-observed pass:** Windows setup/unlock and one personal Gmail callback. Remaining installation/persistence cases stay open. |
-| G1 — Verified basic mailbox use | Real Gmail reads first; then Outlook.com, Microsoft 365 and custom-server connections and controlled mail checks | **Next:** verify folder inventory and a controlled message read; then authorized sending, attachments and visible state. T-INVENTORY, T-OAUTH, T-SEND, T-ATTACH. |
+| G1 — Verified basic mailbox use | Real Gmail reads first; then Outlook.com, Microsoft 365 and custom-server connections and controlled mail checks | **In progress:** initial Gmail label, Inbox-list and message-payload reads passed. Full inventory/pagination/client comparison, controlled message cases, other account classes and authorized write/file checks remain. T-INVENTORY, T-OAUTH, T-SEND, T-ATTACH. |
 | G2 — Useful local ChatGPT connection | GPT-01–05 after at least one verified mailbox read; begin with authenticated read tools | **Not built.** Verify actual installed-plugin discovery, reachability and account isolation, then authorized writes. T-MCP. |
 | G3 — Complete everyday mail and compatibility | CONN, MAIL, SEND, FMT, FILE, ORG, COMP | **Partial.** Finish the operation/provider inventory and live acceptance, including requested formatting and multi-file handling. |
 | G4 — Persistent sender trust and real reporting | TRUST, separately from movement/classification | **Incomplete.** Gmail filter code needs live proof; Outlook/custom trust and actual reporting need implementation. T-SENDER-TRUST, T-REPORT. |
@@ -299,3 +299,4 @@ This is a maintained project record during development and verification work; it
 | 2026-11-29 | Historical CI run 43359841422 from 2026-11-13 reviewed as successful | Relevant mock/container/configuration evidence retained; no new run or live mail result claimed. |
 | 2026-11-29 | Existing preference: local computer first, configured server later | Server configuration/migration is deferred, not removed from completion criteria. |
 | 2026-11-29 | No owner-approved removal of original requirements recorded | Provider blocks and exact-migration limitations remain open until resolved or explicitly accepted. |
+| 2026-11-30 | Direct local Gmail read checks succeeded: 28 labels, one Inbox result and its matching multipart message payload; E-GMAIL-READ-001 | Updates scoped verification only. MAIL-01/03/05 and G1 remain open; Microsoft configuration, writes, files and MCP are not established. |

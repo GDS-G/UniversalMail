@@ -51,9 +51,13 @@ Disable access logging of OAuth query strings in both the app server and reverse
 The protocol paths are implemented and mock-tested. One personal Gmail sign-in
 reached the verified-identity/token-save callback in a user-provided observation;
 the evidence was recorded/reviewed on 2026-11-29, and its observation date was not
-supplied. Microsoft sign-in, live mail operations, token refresh and reconnection
-remain unverified. See the [evidence ledger](VERIFICATION.md#e-gmail-oauth-001)
-and [master roadmap](ROADMAP.md). Provider consent does not connect the server to
+supplied. On 2026-11-30, separate scoped Gmail label, Inbox-list and message-payload
+reads succeeded through the local backend; see
+[E-GMAIL-READ-001](VERIFICATION.md#e-gmail-read-001). Microsoft remains unconfigured
+on that instance. Microsoft sign-in, controlled token-refresh/reconnection tests
+and other mail operations remain unverified. See the original
+[sign-in evidence](VERIFICATION.md#e-gmail-oauth-001) and
+[master roadmap](ROADMAP.md). Provider consent does not connect the server to
 the installed ChatGPT plugin; authenticated local/server MCP integration remains
 separate work.
 

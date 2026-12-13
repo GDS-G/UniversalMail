@@ -1,5 +1,6 @@
 """Single-owner authenticated mail API. Live provider verification is still required."""
 import os
+import asyncio
 from contextlib import asynccontextmanager
 from email import message_from_bytes
 from email.policy import default
@@ -11,8 +12,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, EmailStr, Field
 
+from . import gateway, actions, calendar, transfer, standards, automation  # noqa: F401
 from . import imap_smtp, native_providers, oauth, vault
 from .auth import require_api_key as auth
+from .models import Attachment, OutboundMessage  # noqa: F401
 from .mime import compose_message
 from .provider_http import ProviderError
 from .security import cipher, validate_mail_hostname
@@ -27,11 +30,22 @@ async def lifespan(app):
     key = os.getenv("UNIVERSALMAIL_API_KEY", "")
     if len(key) < 32 or key.startswith("replace-"):
         raise RuntimeError("Set a random UNIVERSALMAIL_API_KEY of at least 32 characters")
-    yield
+    server,app.state.mcp=gateway.build()
+    async with server.session_manager.run():
+        stop=asyncio.Event()
+        task=asyncio.create_task(automation.worker(stop))
+        try:
+            yield
+        finally:
+            stop.set()
+            await task
 
 
-app = FastAPI(title="Universal Mail & Calendar", version="0.5.0", lifespan=lifespan,
+app = FastAPI(title="Universal Mail & Calendar", version="0.6.0", lifespan=lifespan,
               description="Development-stage single-owner gateway; not production certified.")
+app.include_router(gateway.router)
+app.include_router(automation.router)
+app.include_router(standards.router)
 app.include_router(oauth.router)
 app.include_router(onboarding_router)
 app.include_router(setup_router)
@@ -48,7 +62,10 @@ async def validation_error(request, exc):
 
 @app.middleware("http")
 async def private_responses(request, call_next):
-    response = await call_next(request)
+    if request.url.path in ("/mcp","/.well-known/oauth-protected-resource","/.well-known/oauth-protected-resource/mcp"):
+        response = await gateway.handle(request,call_next)
+    else:
+        response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -60,6 +77,9 @@ class CustomAccount(BaseModel):
     email: EmailStr
     username: str = Field(min_length=1)
     password: str = Field(min_length=1)
+    imap_security: Literal["ssl", "starttls"] | None = None
+    smtp_username: str | None = Field(default=None, min_length=1)
+    smtp_password: str | None = Field(default=None, min_length=1)
     imap_host: str
     imap_port: int = Field(default=993, ge=1, le=65535)
     smtp_host: str
@@ -78,24 +98,6 @@ class SenderAllowlist(BaseModel):
 
 class NativeRead(BaseModel):
     read: bool
-
-
-class Attachment(BaseModel):
-    filename: str = Field(min_length=1, max_length=255)
-    content_type: str | None = None
-    content_base64: str
-
-
-class OutboundMessage(BaseModel):
-    to: list[EmailStr] = Field(min_length=1, max_length=100)
-    cc: list[EmailStr] = Field(default_factory=list, max_length=100)
-    bcc: list[EmailStr] = Field(default_factory=list, max_length=100)
-    subject: str = Field(max_length=998)
-    text: str = ""
-    html: str | None = None
-    attachments: list[Attachment] = Field(default_factory=list, max_length=25)
-    in_reply_to: str | None = None
-    references: str | None = None
 
 
 class FlagUpdate(BaseModel):
@@ -155,17 +157,19 @@ def capabilities():
         "raw_rfc822": True, "attachments_download": True, "send_html_mime": True,
         "attachments_send": True, "flags": True, "move": "requires_MOVE_or_UIDPLUS",
         "sender_allowlist": False, "spam_report": False, "phishing_report": False,
-        "calendar": False, "cross_provider_move": False, "paginated_inventory": False},
+        "calendar": False, "cross_provider_move": False, "paginated_inventory": True},
         "outlook_graph": {"implemented": True, "mail_read": True, "mail_send": True,
-            "move": True, "sender_allowlist": False, "phishing_report": False, "calendar": False},
+            "move": True, "sender_allowlist": False, "phishing_report": True, "calendar": "opt-in"},
         "gmail_api": {"implemented": True, "mail_read": True, "mail_send": True, "move": True,
-            "message_not_spam": True, "sender_allowlist": True, "phishing_report": False, "calendar": False},
+            "message_not_spam": True, "sender_allowlist": True, "phishing_report": False, "calendar": "opt-in"},
         "oauth_browser_login": True, "live_provider_tests": False, "production_ready": False,
-        "mcp_connected": False, "authorization_model": "single_owner"}
+        "pop3":"read_only_uidl","caldav":"read_only_report","mcp_path":"/mcp","mcp_connected": False, "authorization_model": "single_owner"}
 
 
 @app.post("/accounts/custom", dependencies=[Depends(auth)], status_code=201)
 def add_custom(payload: CustomAccount):
+    if bool(payload.smtp_username) != bool(payload.smtp_password):
+        raise HTTPException(422, "Provide both separate SMTP credentials or neither")
     guarded(validate_mail_hostname, payload.imap_host, payload.imap_port)
     guarded(validate_mail_hostname, payload.smtp_host, payload.smtp_port)
     config = payload.model_dump(mode="json", exclude={"name", "email"})
@@ -277,7 +281,7 @@ def safe_senders(account_id: str):
 @app.post("/accounts/{account_id}/report-phishing", dependencies=[Depends(auth)])
 def phishing(account_id: str):
     load_custom(account_id)
-    raise HTTPException(501, "Provider-specific phishing reporting not implemented; message was not reported")
+    raise HTTPException(501, "Use POST /actions/report_message with an Outlook message ID for a real report. No report was submitted.")
 
 
 @app.get("/native/{account_id}/folders", dependencies=[Depends(auth)])
@@ -329,4 +333,7 @@ def native_safe_senders(account_id: str, payload: SenderAllowlist):
 @app.post("/native/{account_id}/report-phishing", dependencies=[Depends(auth)])
 def native_phishing(account_id: str):
     load_native(account_id)
-    raise HTTPException(501, "Provider-specific phishing reporting not implemented; message was not reported")
+    raise HTTPException(501, "Use POST /actions/report_message with an Outlook message ID for a real report. No report was submitted.")
+
+
+app.mount("/",gateway.dispatch)

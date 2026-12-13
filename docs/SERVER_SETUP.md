@@ -49,7 +49,7 @@ client configuration files. Restore to the server with permissions appropriate f
 UID 10001; do not mount two concurrently writing instances on one SQLite database.
 Update the fixed origin and provider redirect URIs. Test a read-only operation
 first and reconnect accounts when required. Automatic migration/rollback and a
-remote SSH provisioning agent are not implemented in 0.5.0.
+remote SSH provisioning agent are not implemented in 0.6.0.
 
 ## GitHub's role
 
@@ -66,6 +66,6 @@ Sources:
 
 This server deployment path is a development/testing convenience, not a production
 security certification. Request rate limits, complete auditing, deployment egress
-restrictions/stronger SSRF defenses, dependency locking, remote MCP authentication,
+restrictions/stronger SSRF defenses, dependency locking, [external MCP authentication verification](OPERATIONS.md),
 live provider tests and several mail/calendar features remain open work. The server
 needs ongoing backups, updates and access control beyond merely starting containers.

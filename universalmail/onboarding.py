@@ -13,7 +13,7 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <label>Expected mailbox (optional)<input id="email" type="email" autocomplete="email"></label>
 <button id="check" type="button">Check configuration</button><button id="gmail" type="button">Connect Gmail</button><button id="outlook" type="button">Connect Outlook</button>
 <pre id="status" role="status" aria-live="polite"></pre>
-<p>Development build. Calendar, Outlook Safe Senders, phishing reporting, cross-account migration, and the live ChatGPT connection remain unfinished.</p>
+<p>Development build. Use the setup page for optional calendar consent and private MCP access. Live client verification is separate.</p>
 <script nonce="__NONCE__">
 const status = document.getElementById('status');
 const key = document.getElementById('key');

@@ -21,6 +21,7 @@ Kind = Literal["gmail", "outlook"]
 class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(default="", max_length=100)
+    calendar: bool = False
     expected_email: EmailStr | None = None
 
 
@@ -79,10 +80,10 @@ def start(kind: Kind, payload: StartRequest, request: Request):
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
         redirect = f"{origin}/oauth/{kind}/callback"
         state, browser = vault.create_state(kind, {"verifier": verifier, "redirect_uri": redirect,
-            "client_id": cfg["client_id"], "token_url": cfg["token_url"], "name": payload.name,
+            "client_id": cfg["client_id"], "token_url": cfg["token_url"], "name": payload.name, "calendar":payload.calendar,
             "expected_email": str(payload.expected_email) if payload.expected_email else None})
         args = {"client_id": cfg["client_id"], "redirect_uri": redirect, "response_type": "code",
-                "scope": " ".join(cfg["scopes"]), "state": state,
+                "scope": " ".join([*cfg["scopes"], *([provider.CALENDAR[kind]] if payload.calendar else [])]), "state": state,
                 "code_challenge": challenge, "code_challenge_method": "S256"}
         if kind == "gmail":
             args.update(access_type="offline", prompt="consent", include_granted_scopes="true")
@@ -133,6 +134,8 @@ def callback(kind: Kind, request: Request, state: str = "", code: str = "", erro
         tokens = provider.token_request(kind, {"grant_type": "authorization_code", "code": code,
             "redirect_uri": flow["redirect_uri"], "code_verifier": flow["verifier"]})
         config = provider.token_config(kind, tokens)
+        if flow.get("calendar") and not provider.calendar_granted(kind,config):
+            raise provider.ProviderError(403,"Calendar permission was missing. Reconnect to retry.")
         subject, address, name = verified_identity(kind, tokens["access_token"])
         if flow.get("expected_email") and flow["expected_email"].casefold() != address.casefold():
             raise ValueError("A different mailbox was selected; no account was connected")

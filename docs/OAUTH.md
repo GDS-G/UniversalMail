@@ -1,4 +1,4 @@
-# Browser OAuth setup (backend 0.5.0)
+# Browser OAuth setup (backend 0.6.0)
 
 The owner connects accounts on `/connect`. Provider passwords are entered only on Microsoft/Google pages. Authorization codes are exchanged by the backend; tokens are encrypted in SQLite. Do not paste client secrets, account passwords, or tokens into ChatGPT, issues, commits, or URLs.
 
@@ -14,7 +14,7 @@ Create a Google Cloud project, enable Gmail API, configure the consent screen/au
 
 `<public-origin>/oauth/gmail/callback`
 
-Place `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server. The current mail adapter requests `https://www.googleapis.com/auth/gmail.modify` and `https://www.googleapis.com/auth/gmail.settings.basic`. It requests offline access and consent so a refresh token can be issued. Missing required scopes or missing offline access fail explicitly. Calendar permissions are not requested yet.
+Place `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the server. The current mail adapter requests `https://www.googleapis.com/auth/gmail.modify` and `https://www.googleapis.com/auth/gmail.settings.basic`. It requests offline access and consent so a refresh token can be issued. Missing required scopes or missing offline access fail explicitly. Optional calendar consent adds https://www.googleapis.com/auth/calendar and requires the Calendar API.
 
 Google verification, test-mode restrictions, and Workspace policies may affect availability or credential lifetime. Those requirements are not bypassed by this project.
 
@@ -24,7 +24,7 @@ Register an Entra application for the intended audience. To support organization
 
 `<public-origin>/oauth/outlook/callback`
 
-Set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (the secret value), and `MICROSOFT_TENANT`. Delegated scopes are `User.Read`, `Mail.ReadWrite`, `Mail.Send`, and `offline_access`; full Microsoft Graph resource prefixes are used for the Graph permissions. Organizational policy may require administrator consent. Calendar scopes are intentionally deferred.
+Set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` (the secret value), and `MICROSOFT_TENANT`. Delegated scopes are `User.Read`, `Mail.ReadWrite`, `Mail.Send`, and `offline_access`; full Microsoft Graph resource prefixes are used for the Graph permissions. Organizational policy may require administrator consent. Optional calendar consent adds Calendars.ReadWrite.
 
 The mailbox identity comes from the provider profile API. This flow does not decode an unverified ID token or accept an email address as proof of ownership. Selecting an optional expected mailbox prevents connecting the wrong account accidentally.
 
@@ -58,10 +58,9 @@ on that instance. Microsoft sign-in, controlled token-refresh/reconnection tests
 and other mail operations remain unverified. See the original
 [sign-in evidence](VERIFICATION.md#e-gmail-oauth-001) and
 [master roadmap](ROADMAP.md). Provider consent does not connect the server to
-the installed ChatGPT plugin; authenticated local/server MCP integration remains
-separate work.
+the installed ChatGPT plugin; see the [MCP setup guide](OPERATIONS.md).
 
-## Guided setup in backend 0.5.0
+## Guided setup in backend 0.6.0
 
 The launcher generates the backend keys before any provider credentials are needed.
 Open `/setup`, unlock with the generated administration key, and follow the Google
@@ -82,8 +81,7 @@ Choose the Web platform for these registrations. They belong to a server-side ap
 running locally, not to an SPA, browser extension or Microsoft public-client app.
 With a different port or hosted deployment use the **exact** URIs shown by `/setup`.
 Microsoft registration requires access to an Entra tenant even when connecting a
-personal Outlook.com account. Do not add calendar permissions yet: the current
-backend does not implement calendar operations.
+personal Outlook.com account. To enable calendar actions, select the calendar option in /setup and reconnect that mailbox.
 
 Registration references:
 - https://developers.google.com/identity/protocols/oauth2/web-server

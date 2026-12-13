@@ -9,8 +9,7 @@ deployment modes.
 Previous review: **2026-11-30**. Audited source baseline: **v0.5.0**, commit
 [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a).
 This ledger records scoped live read-only Gmail checks and a Microsoft app-setup
-prerequisite block. The latest documentation update adds no provider feature and
-does not rerun the automated suite. The observed local application
+prerequisite block. That review did not rerun the automated suite. The observed local application
 reported v0.5.0; its exact deployed commit was not independently read.
 
 ## Evidence levels
@@ -33,6 +32,9 @@ establish persistent sender trust.
 
 | Stable ID | Evidence and outcome | Scope |
 | --- | --- | --- |
+| [E-BUILD-060](#e-build-060) | Local test results for 0.6.0 | Python suite and isolated MCP clients |
+| [E-CI-060](#e-ci-060) | CI-VERIFIED scoped pass | Linux Docker, Windows preflight, Python 3.12 and 3.13 |
+| [E-LOCAL-002](#e-local-002) | Live access BLOCKED | Windows service offline and Microsoft directory unavailable |
 | [E-CODE-050](#e-code-050) | CODE-REVIEWED, 2026-11-29 | v0.5.0 implementation and explicit missing capabilities. |
 | [E-MOCK-050-HIST](#e-mock-050-hist) | Historical MOCK-TESTED report: 103 passed | Earlier local simulated suite; original run date and raw output not recorded here. Not rerun on 2026-11-29. |
 | [E-WIN-LOCAL-001](#e-win-local-001) | USER-OBSERVED success; recorded/reviewed 2026-11-29 | Windows local setup reachable and administration unlock successful; observation date not supplied. |
@@ -57,6 +59,19 @@ git ls-files -z universalmail tests scripts requirements.txt Dockerfile '*yaml' 
 - **Local client tests.** A real stdio child process accepted its grant and refused access before grant and after revocation. The first standalone loopback harness failed before connecting because the environment proxy required an unavailable SOCKS dependency. The test client now ignores proxies for its isolated loopback target. Running python -m scripts.test_mcp_loopback launched Uvicorn, negotiated Streamable HTTP with an SDK client, discovered 26 tools, isolated fixture accounts and rejected a revoked grant. No live ChatGPT session was involved.
 - **Simulated cases.** Optional scope requests, unauthorized access, cross-account calendar denial, Graph reports, MIME/CID, draft revision checks, Gmail threading, IMAP UIDVALIDITY, POP3 TLS ordering, CalDAV parsing, calendar actions, DST conflict suggestions, duplicate or changed imports, and rule recipient/loop/unknown-outcome checks. See [tests](../tests) for exact assertions. The worker was exercised directly with simulated providers. No real rule was enabled.
 - **Limits.** No Windows PowerShell, Docker or external OAuth authorization server was exercised by this local Python run. Exchange helper, server, tunnel and all live provider operations remain unverified. Source review and selected mocks do not establish all functions in any linked roadmap row. Follow [acceptance checks](TESTING.md) on the target installation. No live mailbox mutations or messages were authorized or attempted.
+
+### E-CI-060
+
+On 2026-12-12 America/Chicago the assistant reviewed the job and step results
+for [Actions run 49057718090](https://github.com/GDS-G/UniversalMail/actions/runs/49057718090)
+at [a2185e6](https://github.com/GDS-G/UniversalMail/commit/a2185e631e8a5141b3e2c6387c34a58790e7367b).
+All four jobs succeeded. Python 3.12 (150901739858) and 3.13 (150901739974)
+compiled and ran the suite. Windows (150901739771) passed PowerShell parsing,
+mocked Docker preflight and mock Exchange list checks. Linux Docker
+(150901739590) built and launched the backend, verified health and owner access,
+validated the Caddy configuration and stopped the disposable containers.
+No real Windows deployment, live Exchange session, TLS issuance or ChatGPT
+connection was exercised. The local count in E-BUILD-060 is separately observed.
 
 ### E-LOCAL-002
 
@@ -271,9 +286,9 @@ Each passing test must identify the provider and account type it covered.
 
 | Provider / account type | Current route or candidate | Connection evidence | Real mail operations | Calendar / sender-trust boundary |
 | --- | --- | --- | --- | --- |
-| Gmail, personal | Native Gmail API | USER-OBSERVED OAuth success: E-GMAIL-OAUTH-001 | Scoped LIVE-TESTED read-only PASS: [E-GMAIL-READ-001](#e-gmail-read-001). Label inventory, one Inbox item and matching message API payload only; full acceptance and writes unverified. | Calendar absent. Persistent never-spam filter implemented; live behavior unverified. |
-| Outlook.com, personal | Native Microsoft Graph | App-registration prerequisite BLOCKED: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); mailbox consent unverified | UNVERIFIED | Calendar and persistent Safe Senders absent. |
-| Microsoft 365, organizational | Native Microsoft Graph | Shared app configuration remains blocked: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); organizational consent not attempted | UNVERIFIED | Calendar and persistent Safe Senders absent; no equivalence to personal Outlook assumed. |
+| Gmail, personal | Native Gmail API | USER-OBSERVED OAuth success: E-GMAIL-OAUTH-001 | Scoped LIVE-TESTED read-only PASS: [E-GMAIL-READ-001](#e-gmail-read-001). Label inventory, one Inbox item and matching message API payload only; full acceptance and writes unverified. | Calendar opt-in unverified. Persistent never-spam filter implemented; live behavior unverified. |
+| Outlook.com, personal | Native Microsoft Graph | App-registration prerequisite BLOCKED: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); mailbox consent unverified | UNVERIFIED | Calendar opt-in unverified. No Graph Safe Senders path. |
+| Microsoft 365, organizational | Native Microsoft Graph | Shared app configuration remains blocked: [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001); organizational consent not attempted | UNVERIFIED | Calendar opt-in and separate Exchange helper unverified. |
 | Yahoo Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
 | iCloud Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
 | AOL Mail | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
@@ -284,7 +299,7 @@ Each passing test must identify the provider and account type it covered.
 | Proton Mail through Bridge | Local Bridge-to-IMAP/SMTP candidate; Bridge and network/TLS reachability are separate prerequisites | UNVERIFIED | UNVERIFIED | No direct Proton adapter; Bridge compatibility is unproven. |
 | Custom IMAP/SMTP server | Generic TLS IMAP/SMTP implementation | UNVERIFIED on a real custom server | UNVERIFIED; inventory and configuration remain incomplete | No generic persistent trust/reporting operation or calendar adapter. |
 | Custom POP3 server | Read-only TLS and UIDL | UNVERIFIED | UNVERIFIED | No POP3-based folder or calendar capability is claimed. |
-| Custom CalDAV calendar | Read-only CalDAV REPORT | UNVERIFIED | Not a mail transport | Calendar capability absent. |
+| Custom CalDAV calendar | Read-only CalDAV REPORT | UNVERIFIED | Not a mail transport | Read-only unexpanded event fields. Live checks open. |
 
 No controlled live tests of failure handling, refresh, revocation or reconnection
 are recorded yet. Manual troubleshooting during setup does not verify those

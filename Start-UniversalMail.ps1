@@ -18,7 +18,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
-$Image = 'universalmail:0.5.0'
+$Image = 'universalmail:0.6.0'
 
 function Invoke-DockerChecked {
     param([Parameter(Mandatory = $true)][string[]]$Arguments)
@@ -61,7 +61,7 @@ try {
     Write-Host 'Compatible local Linux Docker engine and Compose found.'
     if ($CheckOnly) { Write-Host 'Read-only check complete. No configuration or containers were changed.'; return }
     # Prevent shell-environment precedence from silently replacing the generated keys.
-    $conflicts = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(UNIVERSALMAIL_|GOOGLE_CLIENT_|MICROSOFT_CLIENT_|MICROSOFT_TENANT$)' })
+    $conflicts = @(Get-ChildItem Env: | Where-Object { $_.Name -match '^(UM_|UNIVERSALMAIL_|GOOGLE_CLIENT_|MICROSOFT_CLIENT_|MICROSOFT_TENANT$)' })
     if ($conflicts.Count -gt 0) { throw 'Deployment variables already exist in this PowerShell process. Open a clean PowerShell session or use the documented manual Compose setup; values will not be overwritten.' }
     if (-not (Test-Path -LiteralPath (Join-Path $Root '.env'))) {
         $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, $Port)
@@ -74,7 +74,7 @@ try {
     Protect-Configuration -Path $envPath
     Invoke-DockerChecked -Arguments @('compose', '--env-file', '.env', '-p', 'universalmail', '-f', 'compose.yaml', 'up', '-d', '--wait', '--wait-timeout', '120')
     $health = Invoke-RestMethod -Uri "http://localhost:$Port/health" -TimeoutSec 10
-    if ($health.service -ne 'universalmail' -or $health.status -ne 'ok' -or $health.version -ne '0.5.0') { throw 'The expected backend version did not pass the health check.' }
+    if ($health.service -ne 'universalmail' -or $health.status -ne 'ok' -or $health.version -ne '0.6.0') { throw 'The expected backend version did not pass the health check.' }
     if ($CopyKey) {
         $line = Get-Content -LiteralPath $envPath | Where-Object { $_ -match '^UNIVERSALMAIL_API_KEY=' } | Select-Object -First 1
         if (-not $line) { throw 'No administration key found in .env.' }

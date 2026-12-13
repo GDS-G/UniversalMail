@@ -16,6 +16,14 @@ class ProviderError(Exception):
         self.detail = detail
 
 
+CALENDAR = {"gmail":"https://www.googleapis.com/auth/calendar", "outlook":"https://graph.microsoft.com/Calendars.ReadWrite"}
+
+def calendar_granted(kind, config):
+    scopes = config.get("scopes", [])
+    if kind == "outlook":
+        return any(x.lower() in ("calendars.readwrite",CALENDAR[kind].lower()) for x in scopes)
+    return kind == "gmail" and CALENDAR[kind] in scopes
+
 GMAIL_SCOPES = ("https://www.googleapis.com/auth/gmail.modify",
                 "https://www.googleapis.com/auth/gmail.settings.basic")
 GRAPH_SCOPES = ("https://graph.microsoft.com/User.Read",
@@ -52,6 +60,8 @@ def _validate_url(kind: str, url: str) -> None:
     parsed = urlsplit(url)
     host, prefix = (("gmail.googleapis.com", "/gmail/v1/") if kind == "gmail"
                     else ("graph.microsoft.com", "/v1.0/"))
+    if kind == "gmail" and parsed.netloc == "www.googleapis.com":
+        host, prefix = "www.googleapis.com", "/calendar/v3/"
     if (kind not in ("gmail", "outlook") or parsed.scheme != "https"
             or parsed.netloc != host or not parsed.path.startswith(prefix)
             or parsed.fragment):

@@ -1,4 +1,4 @@
-# Run on your computer — backend 0.5.0
+# Run on your computer — backend 0.6.0
 
 The Windows launcher targets your Windows PC using Docker Desktop's Linux engine.
 macOS and Linux can use the shell launcher with a local Docker engine. The ChatGPT
@@ -83,15 +83,11 @@ headless deployments. Saved encrypted configuration takes precedence; changes to
 an existing configuration require an explicit replacement checkbox. Reconnect
 mailboxes after changing the OAuth client/tenant.
 
-## Not yet a live ChatGPT mail connection
+## Connect a client
 
-Starting this REST backend is a distinct milestone from connecting ChatGPT. The
-MCP endpoint and authenticated bridge remain unfinished. The future local path
-must use a supported private tunnel or a locally running MCP client; ChatGPT's
-hosted service cannot just call a localhost URL on your PC. OpenAI documents
-[Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
-for supported private integrations. Do not expose this administration API through
-an unauthenticated public tunnel as a substitute.
+Use the [operator guide](OPERATIONS.md) for scoped local stdio, Streamable HTTP,
+expiry, revocation and a private tunnel option. Hosted ChatGPT cannot reach this
+computer through localhost alone.
 
 ## Troubleshooting
 
@@ -103,4 +99,4 @@ an unauthenticated public tunnel as a substitute.
 - App not configured: create the provider application, then save its ID/secret in `/setup`.
 - Redirect mismatch: compare every character with the URI shown in `/setup`, including port/path.
 - Failed consent: check the account type, test-user list, app permissions and organization policy.
-- Backend healthy but no ChatGPT tools: expected until the separate MCP milestone is finished.
+- Backend healthy but no ChatGPT tools: verify the selected client, grant, endpoint, tunnel and account scope.

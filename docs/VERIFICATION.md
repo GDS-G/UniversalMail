@@ -6,7 +6,7 @@ This ledger records what has actually been observed and the limits of each resul
 only when evidence covers its acceptance criteria for the claimed providers and
 deployment modes.
 
-Last reviewed: **2026-11-30**. Audited source baseline: **v0.5.0**, commit
+Previous review: **2026-11-30**. Audited source baseline: **v0.5.0**, commit
 [`9247f0701bd6484f8e2744e7b023c0e50d6d372a`](https://github.com/GDS-G/UniversalMail/tree/9247f0701bd6484f8e2744e7b023c0e50d6d372a).
 This ledger records scoped live read-only Gmail checks and a Microsoft app-setup
 prerequisite block. The latest documentation update adds no provider feature and
@@ -40,6 +40,34 @@ establish persistent sender trust.
 | [E-CI-050](#e-ci-050) | CI-VERIFIED success; run 2026-11-13, reviewed 2026-11-29 | All four jobs passed at the source baseline; mocked mail/OAuth checks and scoped launcher/container checks. No rerun today. |
 | [E-GMAIL-READ-001](#e-gmail-read-001) | LIVE-TESTED scoped PASS, 2026-11-30 | Authenticated account listing, Gmail label inventory, one Inbox listing item and its matching message API payload. Full T-INVENTORY acceptance remains open. |
 | [E-MICROSOFT-SETUP-001](#e-microsoft-setup-001) | LIVE-TESTED prerequisite check: BLOCKED, 2026-11-30 | Microsoft app remains unconfigured; the observed personal-account session could not access a manageable directory for app registration. No mailbox consent or Outlook API test occurred. |
+
+### E-BUILD-060
+
+Recorded 2026-12-12 America/Chicago. Backend 0.6.0 on Linux, Python 3.12.16,
+clean virtual environment, MCP SDK 1.30.0. Source fingerprint of the tested
+runtime, launchers, scripts and tests at this revision is
+`928e16e306215361ea5f5df7f022f6b90d8911c56d52ad5ac9d7023138363794`.
+Reproduce on a Linux checkout with LF endings using
+
+```sh
+git ls-files -z universalmail tests scripts requirements.txt Dockerfile '*yaml' '*.sh' '*.ps1' | sort -z | xargs -0 sha256sum | sha256sum
+```
+
+- **MOCK-TESTED, scoped pass.** The assistant ran python -m pytest -q against disposable databases. All 138 tests passed, with one Starlette TestClient deprecation warning. pip check, Python compilation, setup script syntax and shell syntax were checked separately. The original 103 tests also passed before changes.
+- **Local client tests.** A real stdio child process accepted its grant and refused access before grant and after revocation. The first standalone loopback harness failed before connecting because the environment proxy required an unavailable SOCKS dependency. The test client now ignores proxies for its isolated loopback target. Running python -m scripts.test_mcp_loopback launched Uvicorn, negotiated Streamable HTTP with an SDK client, discovered 26 tools, isolated fixture accounts and rejected a revoked grant. No live ChatGPT session was involved.
+- **Simulated cases.** Optional scope requests, unauthorized access, cross-account calendar denial, Graph reports, MIME/CID, draft revision checks, Gmail threading, IMAP UIDVALIDITY, POP3 TLS ordering, CalDAV parsing, calendar actions, DST conflict suggestions, duplicate or changed imports, and rule recipient/loop/unknown-outcome checks. See [tests](../tests) for exact assertions. The worker was exercised directly with simulated providers. No real rule was enabled.
+- **Limits.** No Windows PowerShell, Docker or external OAuth authorization server was exercised by this local Python run. Exchange helper, server, tunnel and all live provider operations remain unverified. Source review and selected mocks do not establish all functions in any linked roadmap row. Follow [acceptance checks](TESTING.md) on the target installation. No live mailbox mutations or messages were authorized or attempted.
+
+### E-LOCAL-002
+
+Direct private Chrome observations, 2026-12-12 America/Chicago. The existing
+Windows localhost setup URL refused the connection twice. Runtime version and
+stored identities could not be inspected. The personal Microsoft session was
+rejected for the Entra tenant. No work directory was selected, no registration
+was created and no permissions were changed. T-LOCAL, T-OAUTH and T-MCP remain
+blocked on the intended deployment. Restore the original local configuration,
+start Docker and provide an authorized app-registration directory for the
+Microsoft path. Earlier scoped evidence remains historical.
 
 ### E-CODE-050
 
@@ -255,8 +283,8 @@ Each passing test must identify the provider and account type it covered.
 | mail.com | Generic IMAP/SMTP candidate | UNVERIFIED | UNVERIFIED | No provider-specific calendar, trust or reporting adapter. |
 | Proton Mail through Bridge | Local Bridge-to-IMAP/SMTP candidate; Bridge and network/TLS reachability are separate prerequisites | UNVERIFIED | UNVERIFIED | No direct Proton adapter; Bridge compatibility is unproven. |
 | Custom IMAP/SMTP server | Generic TLS IMAP/SMTP implementation | UNVERIFIED on a real custom server | UNVERIFIED; inventory and configuration remain incomplete | No generic persistent trust/reporting operation or calendar adapter. |
-| Custom POP3 server | No POP3 implementation | NOT IMPLEMENTED | NOT IMPLEMENTED | No POP3-based folder or calendar capability is claimed. |
-| Custom CalDAV calendar | No CalDAV implementation | NOT IMPLEMENTED | Not a mail transport | Calendar capability absent. |
+| Custom POP3 server | Read-only TLS and UIDL | UNVERIFIED | UNVERIFIED | No POP3-based folder or calendar capability is claimed. |
+| Custom CalDAV calendar | Read-only CalDAV REPORT | UNVERIFIED | Not a mail transport | Calendar capability absent. |
 
 No controlled live tests of failure handling, refresh, revocation or reconnection
 are recorded yet. Manual troubleshooting during setup does not verify those
